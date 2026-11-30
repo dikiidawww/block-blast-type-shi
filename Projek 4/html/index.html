@@ -52,18 +52,18 @@
 
         function tampilkanAkunTamu() {
             pojokAkun.innerHTML = '<span class="teks-redup">Belum masuk</span>'
-                + '<a class="tautan-teks" href="login.html">Masuk</a>'
-                + '<a class="tautan-teks" href="register.html">Daftar</a>';
+                + '<a class="tautan-teks" href="../html/login.html">Masuk</a>'
+                + '<a class="tautan-teks" href="../html/register.html">Daftar</a>';
         }
 
         if (usernameAktif) {
-            pojokAkun.append(buatChipAkun(usernameAktif, "dashboard.html"));
+            pojokAkun.append(buatChipAkun(usernameAktif, "../html/dashboard.html"));
         } else {
             tampilkanAkunTamu();
         }
 
         document.getElementById("tombol-mulai").addEventListener("click", () => {
-            pindahHalaman(usernameAktif ? "dashboard.html" : "login.html");
+            pindahHalaman(usernameAktif ? "../html/dashboard.html" : "../html/login.html");
         });
     </script>
 </body>
