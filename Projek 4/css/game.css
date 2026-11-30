@@ -1,0 +1,90 @@
+body.halaman-game {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#papan-skor {
+    display: flex;
+    gap: 12px;
+}
+
+.kotak-skor {
+    flex: 1;
+    padding: 6px 12px;
+    border-radius: 14px;
+    background: var(--warna-kartu);
+    text-align: center;
+}
+
+.kotak-skor small {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.65;
+}
+
+.kotak-skor b {
+    font-size: 24px;
+    font-variant-numeric: tabular-nums;
+}
+
+#area-game {
+    position: relative;
+}
+
+canvas {
+    display: block;
+    touch-action: none;
+    cursor: grab;
+}
+
+#layar-selesai {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border-radius: 18px;
+    background: rgba(10, 12, 30, 0.78);
+    color: #ffffff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s;
+}
+
+#layar-selesai.tampil {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#layar-selesai h2 {
+    margin: 0;
+    font-size: 30px;
+}
+
+#layar-selesai p {
+    margin: 0;
+    font-size: 18px;
+}
+
+#papan-skor {
+    align-items: center;
+}
+
+#layar-selesai .tombol {
+    margin-top: 6px;
+}
+
+body.halaman-game .latar-balok {
+    display: none;
+}

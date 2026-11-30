@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Block Blast - Daftar</title>
+    <link rel="stylesheet" href="/Projek 4/css/style.css">
+</head>
+
+<body>
+    <main class="halaman">
+        <div class="kartu" id="kartu-form">
+            <h1 class="judul-form">Buat Akun</h1>
+
+            <form id="form-register" novalidate>
+                <div class="isian">
+                    <label for="username">Username</label>
+                    <input id="username" type="text" autocomplete="username" placeholder="3 sampai 20 huruf atau angka">
+                    <p class="pesan-error" id="pesan-username"></p>
+                </div>
+
+                <div class="isian">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" autocomplete="new-password" placeholder="8 sampai 20 huruf atau angka">
+                    <p class="pesan-error" id="pesan-password"></p>
+                </div>
+
+                <div class="isian">
+                    <label for="konfirmasi">Konfirmasi Password</label>
+                    <input id="konfirmasi" type="password" autocomplete="new-password" placeholder="Ketik ulang password">
+                    <p class="pesan-error" id="pesan-konfirmasi"></p>
+                </div>
+
+                <button class="tombol" type="submit">Daftar</button>
+                <p class="pesan-sukses pesan-form" id="pesan-sukses">Akun berhasil dibuat! Mengarahkan ke halaman masuk...</p>
+            </form>
+
+            <p class="tautan-bawah teks-redup">
+                Sudah punya akun? <a class="tautan-teks" href="/Projek 4/html/login.html">Masuk</a>
+            </p>
+        </div>
+
+        <a class="tautan-teks" href="/Projek 4/html/index.html">Kembali ke beranda</a>
+    </main>
+
+    <script src="/Projek 4/javascript/akun.js"></script>
+    <script src="/Projek 4/javascript/suara.js"></script>
+    <script src="/Projek 4/javascript/script.js"></script>
+    <script>
+        const kartuForm = document.getElementById("kartu-form");
+        const formRegister = document.getElementById("form-register");
+        const kolomUsername = document.getElementById("username");
+        const kolomPassword = document.getElementById("password");
+        const kolomKonfirmasi = document.getElementById("konfirmasi");
+        const pesanUsername = document.getElementById("pesan-username");
+        const pesanPassword = document.getElementById("pesan-password");
+        const pesanKonfirmasi = document.getElementById("pesan-konfirmasi");
+        const pesanSukses = document.getElementById("pesan-sukses");
+
+        // Mengembalikan pesan kesalahan, atau teks kosong kalau isiannya sudah benar
+        function periksaTeks(namaKolom, teks, panjangMinimal, panjangMaksimal) {
+            const hanyaHurufDanAngka = /^[A-Za-z0-9]+$/.test(teks);
+
+            if (teks.length > 0 && !hanyaHurufDanAngka) {
+                return namaKolom + " hanya boleh berisi huruf dan angka";
+            }
+            if (teks.length < panjangMinimal) {
+                return namaKolom + " minimal " + panjangMinimal + " karakter";
+            }
+            if (teks.length > panjangMaksimal) {
+                return namaKolom + " maksimal " + panjangMaksimal + " karakter";
+            }
+            return "";
+        }
+
+        function periksaKonfirmasi(teks, passwordAsli) {
+            if (teks === "") {
+                return "Konfirmasi password wajib diisi";
+            }
+            if (teks !== passwordAsli) {
+                return "Konfirmasi password tidak sama dengan password";
+            }
+            return "";
+        }
+
+        function tampilkanHasilPemeriksaan(kolom, elemenPesan, pesan) {
+            const adaKesalahan = pesan !== "";
+
+            if (adaKesalahan) {
+                elemenPesan.textContent = pesan;
+            }
+            elemenPesan.classList.toggle("tampil", adaKesalahan);
+            kolom.classList.toggle("salah", adaKesalahan);
+            kolom.classList.toggle("valid", !adaKesalahan);
+            return !adaKesalahan;
+        }
+
+        function periksaKolomUsername() {
+            const pesan = periksaTeks("Username", kolomUsername.value, 3, 20);
+            return tampilkanHasilPemeriksaan(kolomUsername, pesanUsername, pesan);
+        }
+
+        function periksaKolomPassword() {
+            const pesan = periksaTeks("Password", kolomPassword.value, 8, 20);
+            return tampilkanHasilPemeriksaan(kolomPassword, pesanPassword, pesan);
+        }
+
+        function periksaKolomKonfirmasi() {
+            const pesan = periksaKonfirmasi(kolomKonfirmasi.value, kolomPassword.value);
+            return tampilkanHasilPemeriksaan(kolomKonfirmasi, pesanKonfirmasi, pesan);
+        }
+
+        function tampilkanKesalahanForm() {
+            goyangkan(kartuForm);
+            SuaraGame.gagal();
+        }
+
+        // Pemeriksaan berjalan langsung saat pemain mengetik
+        kolomUsername.addEventListener("input", periksaKolomUsername);
+        kolomKonfirmasi.addEventListener("input", periksaKolomKonfirmasi);
+        kolomPassword.addEventListener("input", () => {
+            periksaKolomPassword();
+            if (kolomKonfirmasi.value !== "") {
+                periksaKolomKonfirmasi();
+            }
+        });
+
+        formRegister.addEventListener("submit", event => {
+            event.preventDefault();
+
+            const hasilPemeriksaan = [
+                periksaKolomUsername(),
+                periksaKolomPassword(),
+                periksaKolomKonfirmasi()
+            ];
+
+            if (hasilPemeriksaan.includes(false)) {
+                tampilkanKesalahanForm();
+                return;
+            }
+
+            const berhasilDaftar = Akun.daftar(kolomUsername.value, kolomPassword.value);
+
+            if (!berhasilDaftar) {
+                tampilkanHasilPemeriksaan(kolomUsername, pesanUsername, "Username sudah dipakai");
+                tampilkanKesalahanForm();
+                return;
+            }
+
+            SuaraGame.berhasil();
+            pesanSukses.classList.add("tampil");
+            setTimeout(() => pindahHalaman("login.html"), 1100);
+        });
+    </script>
+</body>
+</html>

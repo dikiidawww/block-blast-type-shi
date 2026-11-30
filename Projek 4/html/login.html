@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Block Blast - Masuk</title>
+    <link rel="stylesheet" href="/Projek 4/css/style.css">
+</head>
+
+<body>
+    <main class="halaman">
+        <div class="kartu" id="kartu-form">
+            <h1 class="judul-form">Masuk</h1>
+
+            <form id="form-login" novalidate>
+                <div class="isian">
+                    <label for="username">Username</label>
+                    <input id="username" type="text" autocomplete="username">
+                </div>
+
+                <div class="isian">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" autocomplete="current-password">
+                    <p class="pesan-error pesan-form" id="pesan-login"></p>
+                </div>
+
+                <button class="tombol" type="submit">Masuk</button>
+            </form>
+
+            <p class="tautan-bawah teks-redup">
+                Belum punya akun? <a class="tautan-teks" href="register.html">Daftar</a>
+            </p>
+        </div>
+
+        <a class="tautan-teks" href="index.html">Kembali ke beranda</a>
+    </main>
+
+    <script src="/Projek 4/javascript/akun.js"></script>
+    <script src="/Projek 4/javascript/suara.js"></script>
+    <script src="/Projek 4/javascript/script.js"></script>
+    <script>
+        const kartuForm = document.getElementById("kartu-form");
+        const formLogin = document.getElementById("form-login");
+        const kolomUsername = document.getElementById("username");
+        const kolomPassword = document.getElementById("password");
+        const pesanLogin = document.getElementById("pesan-login");
+
+        function tampilkanDataTidakDitemukan() {
+            pesanLogin.textContent = "Data tidak ditemukan";
+            pesanLogin.classList.add("tampil");
+            kolomUsername.classList.add("salah");
+            kolomPassword.classList.add("salah");
+            goyangkan(kartuForm);
+            SuaraGame.gagal();
+        }
+
+        formLogin.addEventListener("submit", event => {
+            event.preventDefault();
+
+            const username = kolomUsername.value;
+            const password = kolomPassword.value;
+
+            if (!Akun.cocokkan(username, password)) {
+                tampilkanDataTidakDitemukan();
+                return;
+            }
+
+            Akun.masuk(username);
+            SuaraGame.berhasil();
+            pindahHalaman("dashboard.html");
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Block Blast - Dashboard</title>
+    <link rel="stylesheet" href="/Projek 4/css/style.css">
+</head>
+
+<body>
+    <main class="halaman">
+        <header class="bar-atas">
+            <div id="profil-pemain"></div>
+            <button class="tombol tombol-kecil tombol-sekunder" data-buka-modal="modal-pengaturan">⚙️ Pengaturan</button>
+        </header>
+
+        <section class="kartu kartu-lebar">
+            <div class="pratinjau-papan" id="pratinjau-papan"></div>
+
+            <div class="blok-skor">
+                <small>Skor terbaik</small>
+                <strong id="skor-terbaik">0</strong>
+            </div>
+
+            <a class="tombol tombol-besar" href="/Projek 4/html/game.html">Mulai Bermain</a>
+            <p class="tautan-bawah">
+                <a class="tautan-teks" href="/Projek 4/html/index.html">Kembali ke beranda</a>
+            </p>
+        </section>
+    </main>
+
+    <div class="modal-latar" id="modal-pengaturan">
+        <div class="modal">
+            <h2>Pengaturan</h2>
+
+            <div class="baris-pengaturan">
+                <label for="geser-volume">
+                    <span>Volume</span>
+                    <span id="angka-volume">70%</span>
+                </label>
+                <input id="geser-volume" type="range" min="0" max="100" step="5">
+            </div>
+
+            <button class="tombol tombol-bahaya" id="tombol-keluar">Keluar dari akun</button>
+            <button class="tombol tombol-sekunder" data-tutup>Tutup</button>
+        </div>
+    </div>
+
+    <script src="/Projek 4/javascript/akun.js"></script>
+    <script src="/Projek 4/javascript/suara.js"></script>
+    <script src="/Projek 4/javascript/script.js"></script>
+    <script>
+        const usernameAktif = Akun.wajibLogin();
+
+        // Tiap huruf mewakili satu petak: titik = kosong, angka = nomor warna
+        const POLA_PRATINJAU = [
+            "........",
+            "...33...",
+            "...33.4.",
+            "11....44",
+            "11.5....",
+            "1.555.22",
+            "0000..22",
+            "0000.666"
+        ];
+
+        function tampilkanPratinjauPapan() {
+            const wadah = document.getElementById("pratinjau-papan");
+
+            POLA_PRATINJAU.forEach((barisTeks, nomorBaris) => {
+                [...barisTeks].forEach((karakter, nomorKolom) => {
+                    const petak = document.createElement("div");
+                    petak.className = "sel";
+
+                    if (karakter !== ".") {
+                        petak.style.background = WARNA_DEKORASI[Number(karakter)];
+                    }
+                    // Petak muncul bergelombang dari kiri atas ke kanan bawah
+                    petak.style.animationDelay = (nomorBaris + nomorKolom) * 40 + "ms";
+                    wadah.append(petak);
+                });
+            });
+        }
+
+        // Angka naik pelan-pelan dari 0 sampai skor terbaik
+        function animasikanAngka(elemen, angkaAkhir) {
+            const durasi = 900;
+            const waktuMulai = performance.now();
+
+            function langkah(waktu) {
+                const kemajuan = Math.min(1, (waktu - waktuMulai) / durasi);
+                const kemajuanHalus = 1 - Math.pow(1 - kemajuan, 3);
+
+                elemen.textContent = Math.round(angkaAkhir * kemajuanHalus);
+                if (kemajuan < 1) {
+                    requestAnimationFrame(langkah);
+                }
+            }
+            requestAnimationFrame(langkah);
+        }
+
+        function tampilkanSkorTerbaik() {
+            const skorTerbaik = Akun.ambilSkorTerbaik();
+            const elemenSkor = document.getElementById("skor-terbaik");
+
+            if (skorTerbaik > 0) {
+                animasikanAngka(elemenSkor, skorTerbaik);
+            } else {
+                elemenSkor.textContent = "Belum ada skor";
+            }
+        }
+
+        function siapkanPengaturan() {
+            const geserVolume = document.getElementById("geser-volume");
+            const angkaVolume = document.getElementById("angka-volume");
+
+            geserVolume.value = Akun.ambilVolume();
+            angkaVolume.textContent = geserVolume.value + "%";
+
+            geserVolume.addEventListener("input", () => {
+                Akun.simpanVolume(geserVolume.value);
+                angkaVolume.textContent = geserVolume.value + "%";
+            });
+
+            // Setelah geseran dilepas, bunyikan contoh suara dengan volume baru
+            geserVolume.addEventListener("change", () => SuaraGame.klik());
+
+            document.getElementById("tombol-keluar").addEventListener("click", () => {
+                Akun.keluar();
+                pindahHalaman("index.html");
+            });
+        }
+
+        if (usernameAktif) {
+            document.getElementById("profil-pemain").append(buatChipAkun(usernameAktif));
+            tampilkanPratinjauPapan();
+            tampilkanSkorTerbaik();
+            siapkanPengaturan();
+        }
+    </script>
+</body>
+</html>

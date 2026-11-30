@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Block Blast - Beranda</title>
+    <link rel="stylesheet" href="/Projek 4/css/style.css">
+</head>
+
+<body>
+    <div class="pojok-akun" id="pojok-akun"></div>
+
+    <main class="halaman">
+        <div class="logo">
+            <div class="logo-kotak">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <h1 class="logo-teks">Block Blast</h1>
+        </div>
+
+        <p class="slogan">Susun balok, hapus baris, kejar skor tertinggi!</p>
+
+        <div class="deretan-tombol">
+            <button class="tombol tombol-besar" id="tombol-mulai">Mulai</button>
+            <button class="tombol tombol-besar tombol-sekunder" data-buka-modal="modal-tentang">Tentang</button>
+        </div>
+    </main>
+
+    <div class="modal-latar" id="modal-tentang">
+        <div class="modal">
+            <h2>Tentang Game</h2>
+            <p>Block Blast adalah game puzzle menyusun balok. Setiap giliran tersedia tiga balok, dan kamu harus menaruhnya di papan 8x8.</p>
+            <ul>
+                <li>Seret balok dari bagian bawah ke papan.</li>
+                <li>Baris atau kolom yang terisi penuh akan hilang dan menambah skor.</li>
+                <li>Hapus baris berturut-turut untuk mendapat kombo dan bonus skor.</li>
+                <li>Permainan selesai kalau tidak ada ruang lagi untuk balok.</li>
+            </ul>
+            <button class="tombol" data-tutup>Tutup</button>
+        </div>
+    </div>
+
+    <script src="/Projek 4/javascript/akun.js"></script>
+    <script src="/Projek 4/javascript/suara.js"></script>
+    <script src="/Projek 4/javascript/script.js"></script>
+    <script>
+        const usernameAktif = Akun.ambilUsernameAktif();
+        const pojokAkun = document.getElementById("pojok-akun");
+
+        function tampilkanAkunTamu() {
+            pojokAkun.innerHTML = '<span class="teks-redup">Belum masuk</span>'
+                + '<a class="tautan-teks" href="login.html">Masuk</a>'
+                + '<a class="tautan-teks" href="register.html">Daftar</a>';
+        }
+
+        if (usernameAktif) {
+            pojokAkun.append(buatChipAkun(usernameAktif, "dashboard.html"));
+        } else {
+            tampilkanAkunTamu();
+        }
+
+        document.getElementById("tombol-mulai").addEventListener("click", () => {
+            pindahHalaman(usernameAktif ? "dashboard.html" : "login.html");
+        });
+    </script>
+</body>
+</html>
